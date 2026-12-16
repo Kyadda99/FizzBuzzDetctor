@@ -8,7 +8,7 @@ namespace FizzBuzz
 {
     public class FizzBuzzDetector
     {
-        public FizzBuzzResult GetOverlappings(string input, bool keepPunctuation = false)
+        public FizzBuzzResult GetOverlappings(string input, bool keepPunctuation = true)
         {
             if (string.IsNullOrWhiteSpace(input))
             {
@@ -20,86 +20,61 @@ namespace FizzBuzz
                 throw new ArgumentException("Input string length must be between 7 and 100 characters.");
             }
 
-            List<string> words = new List<string>();
-            StringBuilder currentWord = new StringBuilder();
-            List<int> newLines = new List<int>();
-
-            foreach (char character in input)
-            {
-                if (char.IsLetterOrDigit(character))
-                {
-                    currentWord.Append(character);
-                }
-                else if (character == '\n')
-                {
-                    if (currentWord.Length > 0)
-                    {
-                        words.Add(currentWord.ToString() + " ");
-                        currentWord.Clear();
-                    }
-
-                    newLines.Add(words.Count);
-                }
-                else
-                {
-                    if (character == ' ')
-                    {
-                        if (currentWord.Length > 0)
-                        {
-                            words.Add(currentWord.ToString() + " ");
-                            currentWord.Clear();
-                        }
-                    }
-                    else if (keepPunctuation && ".,!?".Contains(character))
-                    {
-                        currentWord.Append(character);
-                    }
-                }
-            }
-
-            if (currentWord.Length > 0)
-            {
-                words.Add(currentWord.ToString());
-            }
-
-            if (words.Count > 0)
-            {
-                words[words.Count - 1] = words[words.Count - 1].Trim();
-            }
-
             StringBuilder result = new StringBuilder();
+            StringBuilder currentWord = new StringBuilder();
 
+            int position = 0;
             int fizz = 0;
             int buzz = 0;
             int fizzBuzz = 0;
 
-            for (int i = 0; i < words.Count; i++)
+            foreach (char character in input + " ")
             {
-                int position = i + 1;
-
-                if (position % 15 == 0)
+                if (char.IsLetterOrDigit(character) || character == '\'')
                 {
-                    result.Append("FizzBuzz ");
-                    fizzBuzz++;
-                }
-                else if (position % 3 == 0)
-                {
-                    result.Append("Fizz ");
-                    fizz++;
-                }
-                else if (position % 5 == 0)
-                {
-                    result.Append("Buzz ");
-                    buzz++;
-                }
-                else
-                {
-                    result.Append(words[i]);
+                    currentWord.Append(character);
+                    continue;
                 }
 
-                if (newLines.Contains(position))
+                if (currentWord.Length > 0)
                 {
-                    result.Append('\n');
+                    position++;
+
+                    string word = currentWord.ToString();
+                    currentWord.Clear();
+
+                    if (position % 15 == 0)
+                    {
+                        word = "FizzBuzz";
+                    }
+                    else if (position % 3 == 0)
+                    {
+                        word = "Fizz";
+                    }
+                    else if (position % 5 == 0)
+                    {
+                        word = "Buzz";
+                    }
+
+                    if (word == "FizzBuzz")
+                    {
+                        fizzBuzz++;
+                    }
+                    else if (word == "Fizz")
+                    {
+                        fizz++;
+                    }
+                    else if (word == "Buzz")
+                    {
+                        buzz++;
+                    }
+
+                    result.Append(word);
+                }
+
+                if (char.IsWhiteSpace(character) || keepPunctuation && ".,!?".Contains(character))
+                {
+                    result.Append(character);
                 }
             }
 

@@ -57,7 +57,7 @@ public class FizzBuzzDetectorTests
     public void TestPunctuationFalse()
     {
         // Test checks punctuation when keepPunctuation is false
-        var result = _detector.GetOverlappings("one, two! three.");
+        var result = _detector.GetOverlappings("one, two! three.", keepPunctuation: false);
 
         Assert.Equal("one two Fizz", result.Output);
     }
@@ -87,5 +87,34 @@ public class FizzBuzzDetectorTests
         string shortString = "123456";
 
         Assert.Throws<System.ArgumentException>(() => _detector.GetOverlappings(shortString));
+    }
+
+    [Fact]
+    public void TestAssignmentExample()
+    {
+        // Test checks output and count for the example from the assignment
+        var result = _detector.GetOverlappings("Mary had a little lamb\nLittle lamb, little lamb\nMary had a little lamb\nIt's fleece was white as snow");
+
+        Assert.Equal("Mary had Fizz little Buzz\nFizz lamb, little Fizz\nBuzz had Fizz little lamb\nFizzBuzz fleece was Fizz as Buzz", result.Output);
+        Assert.Equal(9, result.Count);
+    }
+
+    [Fact]
+    public void TestCommasWithoutSpaces()
+    {
+        // Test checks if commas separate words
+        var result = _detector.GetOverlappings("one,two,three four five");
+
+        Assert.Equal("one,two,Fizz four Buzz", result.Output);
+    }
+
+    [Fact]
+    public void TestFizzBuzzInInput()
+    {
+        // Test checks if Fizz and Buzz already in input are counted
+        var result = _detector.GetOverlappings("Fizz Buzz three");
+
+        Assert.Equal("Fizz Buzz Fizz", result.Output);
+        Assert.Equal(3, result.Count);
     }
 }
